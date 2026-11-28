@@ -10,6 +10,7 @@ import NewBooking from './pages/NewBooking'
 import Notifications from './pages/Notifications'
 import ChangePassword, { RecoveryPassword } from './pages/Password'
 import Queue from './pages/Queue'
+import Users from './pages/Users'
 
 function Gate() {
   const { session, profile, loading, recovery } = useAuth()
@@ -26,6 +27,7 @@ function Gate() {
           <Route path="bookings/:id" element={<List />} />
           <Route path="notifications" element={<Notifications />} />
           <Route path="password" element={<ChangePassword />} />
+          {profile.is_admin && <Route path="users" element={<Users />} />}
           {profile.role === 'sales' && <Route path="new" element={<NewBooking />} />}
           {profile.role === 'sales' && <Route path="bookings/:id/edit" element={<EditBooking />} />}
           <Route path="*" element={<Navigate to="/" replace />} />

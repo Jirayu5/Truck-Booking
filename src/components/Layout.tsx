@@ -1,4 +1,4 @@
-import { Ban, Bell, Clock, Check, KeyRound, List, LogOut, Plus, User, X } from 'lucide-react'
+import { Ban, Bell, Clock, Check, KeyRound, List, LogOut, Plus, User, Users, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, Outlet, useLocation, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
@@ -75,6 +75,11 @@ export default function Layout() {
             <Bell size={18} />การแจ้งเตือน
             {unread > 0 && <span className="ml-auto rounded-full bg-amber px-2 text-xs font-bold text-navy">{unread}</span>}
           </Link>
+          {profile?.is_admin && (
+            <Link to="/users" className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm ${path === '/users' ? 'bg-navy-2 text-white' : 'text-white/80 hover:bg-white/5'}`}>
+              <Users size={18} />จัดการผู้ใช้
+            </Link>
+          )}
           <Link to="/password" className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm ${path === '/password' ? 'bg-navy-2 text-white' : 'text-white/80 hover:bg-white/5'}`}>
             <KeyRound size={18} />เปลี่ยนรหัสผ่าน
           </Link>

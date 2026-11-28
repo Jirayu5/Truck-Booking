@@ -57,13 +57,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!userId) return
     setLoading(true)
-    supabase.from('profiles').select('id, full_name, role').eq('id', userId).single()
+    supabase.from('profiles').select('id, full_name, role, is_admin, active').eq('id', userId).single()
       .then(async ({ data }) => {
         const p = data as Profile | null
         const intent = takeIntentRole()
         // เลือกแผนกไม่ตรงกับบัญชี → ออกจากระบบแล้วแจ้งเหตุผลที่หน้าล็อกอิน
         if (p && intent && p.role !== intent) {
           setNotice(`บัญชีนี้เป็นของ${DEPT_LABEL[p.role]} ไม่ใช่${DEPT_LABEL[intent]} กรุณาเลือกแผนกให้ตรงกับบัญชี`)
+          setProfile(null)
+          await supabase.auth.signOut()
+          return
+        }
+        if (p && p.active === false) {
+          setNotice('บัญชีนี้ถูกปิดใช้งาน กรุณาติดต่อผู้ดูแลระบบ')
           setProfile(null)
           await supabase.auth.signOut()
           return

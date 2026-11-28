@@ -2,7 +2,7 @@ export type Role = 'sales' | 'dispatch'
 export type Status = 'pending' | 'approved' | 'rejected' | 'cancelled'
 export type VehicleType = '4_wheel' | '6_wheel'
 
-export interface Profile { id: string; full_name: string; role: Role }
+export interface Profile { id: string; full_name: string; role: Role; is_admin?: boolean; active?: boolean }
 
 export interface Confirmation {
   id: number
