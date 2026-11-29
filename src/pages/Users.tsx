@@ -11,7 +11,7 @@ interface UserRow {
   id: string; full_name: string; email: string; role: Role
   is_admin: boolean; active: boolean; created_at: string; last_sign_in_at: string | null
 }
-type Patch = { p_role?: Role; p_active?: boolean; p_is_admin?: boolean }
+type Patch = { p_role?: Role; p_active?: boolean }
 
 export default function Users() {
   const { profile } = useAuth()
@@ -27,12 +27,15 @@ export default function Users() {
   }, [])
   useEffect(() => { load() }, [load])
 
-  async function update(u: UserRow, patch: Patch, confirmMsg?: string) {
+  async function update(u: UserRow, patch: Patch | 'transfer', confirmMsg?: string) {
     if (confirmMsg && !window.confirm(confirmMsg)) return
     setErr(null); setBusy(u.id)
-    const { error } = await supabase.rpc('admin_update_user', { p_user: u.id, ...patch })
+    const { error } = patch === 'transfer'
+      ? await supabase.rpc('admin_transfer_admin', { p_to: u.id })
+      : await supabase.rpc('admin_update_user', { p_user: u.id, ...patch })
     setBusy(null)
     if (error) return setErr(error.message)
+    if (patch === 'transfer') { window.location.reload(); return }
     load()
   }
 
@@ -43,9 +46,9 @@ export default function Users() {
 
   return (
     <div>
-      <MobileBar title="จัดการผู้ใช้" subtitle={profile?.full_name} back="/notifications" />
+      <MobileBar title="จัดการผู้ใช้" subtitle={profile ? `${DEPT_LABEL[profile.role]} · ${profile.full_name}` : undefined} back="/notifications" />
       <div className="mx-auto max-w-3xl space-y-4 p-4 lg:p-8">
-        <h1 className="hidden text-3xl font-bold lg:block">จัดการผู้ใช้</h1>
+        <h1 className="hidden text-3xl font-bold lg:block">จัดการผู้ใช้ · {profile ? DEPT_LABEL[profile.role] : ''}</h1>
         <div className="relative">
           <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input className={`${inputCls} pl-10`} placeholder="ค้นหาชื่อหรืออีเมล" maxLength={100} aria-label="ค้นหาผู้ใช้" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -72,14 +75,16 @@ export default function Users() {
                 สมัคร {fmtStamp(u.created_at)} · เข้าใช้ล่าสุด {u.last_sign_in_at ? fmtStamp(u.last_sign_in_at) : 'ยังไม่เคย'}
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button disabled={off} className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium disabled:opacity-50"
-                  onClick={() => update(u, { p_role: other }, `เปลี่ยน ${u.full_name || u.email} เป็น${DEPT_LABEL[other]}? (ต้องกดเปิดแจ้งเตือนบนเครื่องใหม่อีกครั้ง)`)}>
-                  เปลี่ยนเป็น{DEPT_LABEL[other]}
-                </button>
                 {!me && (
                   <button disabled={off} className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium disabled:opacity-50"
-                    onClick={() => update(u, { p_is_admin: !u.is_admin }, u.is_admin ? `ถอดสิทธิ์แอดมินของ ${u.full_name || u.email}?` : `ให้สิทธิ์แอดมินแก่ ${u.full_name || u.email}? แอดมินจัดการผู้ใช้ทุกคนได้`)}>
-                    {u.is_admin ? 'ถอดสิทธิ์แอดมิน' : 'ตั้งเป็นแอดมิน'}
+                    onClick={() => update(u, { p_role: other }, `ย้าย ${u.full_name || u.email} ไป${DEPT_LABEL[other]}? คนนี้จะหายจากรายชื่อของแผนกคุณ (ต้องกดเปิดแจ้งเตือนบนเครื่องใหม่อีกครั้ง)`)}>
+                    ย้ายไป{DEPT_LABEL[other]}
+                  </button>
+                )}
+                {!me && u.active && (
+                  <button disabled={off} className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium disabled:opacity-50"
+                    onClick={() => update(u, 'transfer', `โอนสิทธิ์แอดมินให้ ${u.full_name || u.email}? คุณจะกลายเป็นผู้ใช้ทั่วไปทันที และมีแอดมินได้คนเดียวต่อแผนก`)}>
+                    โอนสิทธิ์แอดมินให้คนนี้
                   </button>
                 )}
                 {!me && (u.active ? (
