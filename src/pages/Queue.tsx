@@ -5,6 +5,7 @@ import ConfirmForm from '../components/ConfirmForm'
 import ApprovedEditor from '../components/EditResultForm'
 import { CancelNote, RequestCard, ResultCard } from '../components/details'
 import FilterBar from '../components/FilterBar'
+import LoadMore from '../components/LoadMore'
 import MobileBar from '../components/MobileBar'
 import PushBanner from '../components/PushToggle'
 import { Timeline } from '../components/shared'
@@ -94,6 +95,7 @@ export default function Queue() {
           <div className="space-y-3 p-4 lg:px-5 lg:pb-8">
             <PushBanner />
             <FilterBar total={list.length} onExport={() => exportBookingsCsv(list, `คำขอจองรถ-${TITLE[filter]}`)} />
+            <LoadMore />
             {error && <p className="text-bad">{error}</p>}
             {rows === null && !error && <p className="text-muted">กำลังโหลด…</p>}
             {rows && list.length === 0 && <p className="py-12 text-center text-muted">ไม่มีรายการ</p>}

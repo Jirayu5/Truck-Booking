@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { SalesDetail } from '../components/details'
 import FilterBar from '../components/FilterBar'
+import LoadMore from '../components/LoadMore'
 import MobileBar from '../components/MobileBar'
 import PushBanner from '../components/PushToggle'
 import { StatusBadge } from '../components/ui'
@@ -59,6 +60,7 @@ export default function MyBookings() {
           <div className="mb-4"><FilterBar total={list.length} onExport={() => exportBookingsCsv(list, 'คำขอจองรถของฉัน')} /></div>
         </div>
 
+        <LoadMore />
         {error && <p className="text-bad">{error}</p>}
         {rows === null && !error && <p className="text-muted">กำลังโหลด…</p>}
 

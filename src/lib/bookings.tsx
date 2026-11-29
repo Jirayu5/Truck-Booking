@@ -8,6 +8,9 @@ interface Ctx {
   error: string | null
   counts: Record<Status | 'all', number>
   reload: () => void
+  total: number
+  loadMore: () => void
+  loadingMore: boolean
   filter: ListFilter
   setFilter: (p: Partial<ListFilter>) => void
   clearFilter: () => void
@@ -15,6 +18,8 @@ interface Ctx {
 const C = createContext<Ctx>(null!)
 export const useBookings = () => useContext(C)
 
+const PAGE = 500
+const STATUSES: Status[] = ['pending', 'approved', 'rejected', 'cancelled']
 const SELECT = '*, confirmations(*), booking_files(*), creator:profiles!created_by(full_name)'
 
 export function BookingsProvider({ children }: { children: ReactNode }) {
@@ -24,11 +29,25 @@ export function BookingsProvider({ children }: { children: ReactNode }) {
   const setFilter = useCallback((p: Partial<ListFilter>) => setFilterState((f) => ({ ...f, ...p })), [])
   const clearFilter = useCallback(() => setFilterState(EMPTY_FILTER), [])
 
+  const [limit, setLimit] = useState(PAGE)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [serverCounts, setServerCounts] = useState<Record<Status, number> | null>(null)
+  const loadMore = useCallback(() => { setLoadingMore(true); setLimit((l) => l + PAGE) }, [])
+
   const reload = useCallback(async () => {
-    const { data, error } = await supabase.from('bookings').select(SELECT).order('created_at', { ascending: false }).limit(500)
-    if (error) setError(error.message)
-    else { setRows(data as unknown as Booking[]); setError(null) }
-  }, [])
+    // ตัวเลขรวมแต่ละสถานะนับจากเซิร์ฟเวอร์ (ไม่ขึ้นกับจำนวนแถวที่โหลดมา)
+    const countQ = STATUSES.map((s) => supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('status', s))
+    const [main, ...cs] = await Promise.all([
+      supabase.from('bookings').select(SELECT, { count: 'exact' }).order('created_at', { ascending: false }).limit(limit),
+      ...countQ,
+    ])
+    if (main.error) setError(main.error.message)
+    else { setRows(main.data as unknown as Booking[]); setError(null) }
+    if (cs.every((c) => c.count !== null)) {
+      setServerCounts(Object.fromEntries(STATUSES.map((s, i) => [s, cs[i].count as number])) as Record<Status, number>)
+    }
+    setLoadingMore(false)
+  }, [limit])
 
   useEffect(() => {
     reload()
@@ -41,10 +60,11 @@ export function BookingsProvider({ children }: { children: ReactNode }) {
   }, [reload])
 
   const counts = useMemo(() => {
+    if (serverCounts) return { ...serverCounts, all: STATUSES.reduce((a, s) => a + serverCounts[s], 0) }
     const c = { all: 0, pending: 0, approved: 0, rejected: 0, cancelled: 0 }
     for (const r of rows ?? []) { c.all++; c[r.status]++ }
     return c
-  }, [rows])
+  }, [rows, serverCounts])
 
-  return <C.Provider value={{ rows, error, counts, reload, filter, setFilter, clearFilter }}>{children}</C.Provider>
+  return <C.Provider value={{ rows, error, counts, reload, total: counts.all, loadMore, loadingMore, filter, setFilter, clearFilter }}>{children}</C.Provider>
 }
