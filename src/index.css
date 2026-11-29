@@ -26,3 +26,11 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 input, textarea, button, select { font-family: inherit; }
+
+/* พิมพ์ใบยืนยันการจอง: แสดงเฉพาะตัวใบ */
+@media print {
+  body * { visibility: hidden; }
+  #slip, #slip * { visibility: visible; }
+  #slip { position: absolute; left: 0; top: 0; width: 100%; border: 1px solid #cbd5e1; }
+  #slip, #slip div { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

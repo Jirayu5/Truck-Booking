@@ -1,4 +1,4 @@
-import { Ban, Check, Clock, Copy, Pencil, X } from 'lucide-react'
+import { Ban, Check, Clock, Copy, FileText, Pencil, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useBookings } from '../lib/bookings'
@@ -163,6 +163,11 @@ export function SalesActions({ b }: { b: Booking }) {
       <Copy size={18} />สร้างใหม่จากรายการนี้
     </Link>
   )
+  const slip = b.status === 'approved' && (
+    <Link to={`/bookings/${b.id}/slip`} className="flex items-center justify-center gap-2 rounded-xl bg-brand py-3 font-semibold text-white">
+      <FileText size={18} />ใบยืนยันการจอง (ส่งให้ลูกค้า)
+    </Link>
+  )
   if (!canAct) return copy
 
   return (
@@ -177,6 +182,7 @@ export function SalesActions({ b }: { b: Booking }) {
           <Ban size={18} />ยกเลิกคำขอ
         </button>
       </div>
+      {slip}
       {copy}
       {open && (
         <div className="space-y-3 rounded-2xl border border-bad/40 bg-bad-soft/40 p-4">

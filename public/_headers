@@ -1,0 +1,12 @@
+# ส่วนหัว HTTP สำหรับ Cloudflare Pages (ไฟล์นี้ไม่ถูกเสิร์ฟเป็นหน้าเว็บ)
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+
+# ให้เบราว์เซอร์ตรวจ service worker ใหม่ทุกครั้ง
+/sw.js
+  Cache-Control: no-cache

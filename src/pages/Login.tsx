@@ -1,3 +1,4 @@
+import { PrivacyContent } from './Privacy'
 import { useState, type FormEvent } from 'react'
 import { Briefcase, Truck } from 'lucide-react'
 import { Button, Card, ErrorBox, Field, Logo, inputCls } from '../components/ui'
@@ -21,6 +22,8 @@ export default function Login() {
   const [err, setErr] = useState<string | null>(null)
   const [info, setInfo] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [agree, setAgree] = useState(false)
+  const [showPrivacy, setShowPrivacy] = useState(false)
 
   const reset = () => { setErr(null); setInfo(null); clearNotice() }
 
@@ -64,6 +67,16 @@ export default function Login() {
       }
     }
     setBusy(false)
+  }
+
+  if (showPrivacy) {
+    return (
+      <div className="mx-auto max-w-xl p-4">
+        <button type="button" className="mb-3 text-brand underline" onClick={() => setShowPrivacy(false)}>← กลับ</button>
+        <h1 className="mb-3 text-2xl font-bold">ประกาศความเป็นส่วนตัว</h1>
+        <PrivacyContent />
+      </div>
+    )
   }
 
   return (
@@ -115,6 +128,13 @@ export default function Login() {
             </Field>
           )}
 
+          {mode === 'up' && (
+            <label className="flex items-start gap-2 text-sm text-slate-700">
+              <input type="checkbox" required checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0" />
+              <span>ข้าพเจ้าได้อ่านและรับทราบ <button type="button" className="text-brand underline" onClick={() => setShowPrivacy(true)}>ประกาศความเป็นส่วนตัว</button></span>
+            </label>
+          )}
+
           <ErrorBox msg={err ?? notice} />
           {info && <p className="rounded-xl bg-okay-soft px-4 py-3 text-sm text-okay">{info}</p>}
           <Button disabled={busy} className="w-full">
@@ -125,6 +145,7 @@ export default function Login() {
       <button className="text-brand underline" onClick={() => { setMode(mode === 'in' ? 'up' : 'in'); reset() }}>
         {mode === 'in' ? 'ยังไม่มีบัญชี? สมัครสมาชิก' : mode === 'forgot' ? 'กลับไปหน้าเข้าสู่ระบบ' : 'มีบัญชีแล้ว? เข้าสู่ระบบ'}
       </button>
+      <button type="button" className="text-sm text-muted underline" onClick={() => setShowPrivacy(true)}>ประกาศความเป็นส่วนตัว</button>
     </div>
   )
 }

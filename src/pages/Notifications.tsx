@@ -1,4 +1,4 @@
-import { KeyRound, LogOut, Users } from 'lucide-react'
+import { KeyRound, LogOut, ShieldCheck, Users } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import MobileBar from '../components/MobileBar'
@@ -63,6 +63,9 @@ export default function Notifications() {
         )}
         <Link to="/password" className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-white py-3 font-medium text-slate-700 lg:hidden">
           <KeyRound size={18} />เปลี่ยนรหัสผ่าน
+        </Link>
+        <Link to="/privacy" className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-white py-3 font-medium text-slate-700 lg:hidden">
+          <ShieldCheck size={18} />ประกาศความเป็นส่วนตัว
         </Link>
         <button onClick={signOut} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-white py-3 font-medium text-slate-700 lg:hidden">
           <LogOut size={18} />ออกจากระบบ

@@ -10,6 +10,9 @@ import MyBookings from './pages/MyBookings'
 import NewBooking from './pages/NewBooking'
 import Notifications from './pages/Notifications'
 import ChangePassword, { RecoveryPassword } from './pages/Password'
+import Slip from './pages/Slip'
+import Schedule from './pages/Schedule'
+import Privacy from './pages/Privacy'
 import Queue from './pages/Queue'
 import Users from './pages/Users'
 
@@ -26,8 +29,11 @@ function Gate() {
         <Route element={<Layout />}>
           <Route index element={<List />} />
           <Route path="bookings/:id" element={<List />} />
+          <Route path="bookings/:id/slip" element={<Slip />} />
           <Route path="notifications" element={<Notifications />} />
+          {profile.role === 'dispatch' && <Route path="schedule" element={<Schedule />} />}
           {profile.role === 'dispatch' && <Route path="dashboard" element={<Dashboard />} />}
+          <Route path="privacy" element={<Privacy />} />
           <Route path="password" element={<ChangePassword />} />
           {profile.is_admin && <Route path="users" element={<Users />} />}
           {profile.role === 'sales' && <Route path="new" element={<NewBooking />} />}

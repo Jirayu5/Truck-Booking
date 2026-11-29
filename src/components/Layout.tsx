@@ -1,4 +1,4 @@
-import { Ban, Bell, BarChart3, Clock, Check, KeyRound, List, LogOut, Plus, User, Users, X } from 'lucide-react'
+import { Ban, Bell, BarChart3, CalendarDays, Clock, Check, KeyRound, List, LogOut, Plus, ShieldCheck, User, Users, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, Outlet, useLocation, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
@@ -42,6 +42,7 @@ export default function Layout() {
       <SideItem to="/?s=approved" icon={<Check size={20} />} label="ยืนยันแล้ว" active={inList && cur === 'approved'} />
       <SideItem to="/?s=rejected" icon={<X size={20} />} label="ปฏิเสธแล้ว" active={inList && cur === 'rejected'} />
       <SideItem to="/?s=cancelled" icon={<Ban size={20} />} label="ยกเลิกแล้ว" active={inList && cur === 'cancelled'} />
+      <SideItem to="/schedule" icon={<CalendarDays size={20} />} label="ตารางรถรายวัน" active={path === '/schedule'} />
       <SideItem to="/dashboard" icon={<BarChart3 size={20} />} label="สรุปภาพรวม" active={path === '/dashboard'} />
     </>
   )
@@ -81,6 +82,9 @@ export default function Layout() {
               <Users size={18} />จัดการผู้ใช้
             </Link>
           )}
+          <Link to="/privacy" className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm ${path === '/privacy' ? 'bg-navy-2 text-white' : 'text-white/80 hover:bg-white/5'}`}>
+            <ShieldCheck size={18} />ประกาศความเป็นส่วนตัว
+          </Link>
           <Link to="/password" className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm ${path === '/password' ? 'bg-navy-2 text-white' : 'text-white/80 hover:bg-white/5'}`}>
             <KeyRound size={18} />เปลี่ยนรหัสผ่าน
           </Link>
@@ -102,6 +106,7 @@ export default function Layout() {
             <>
               <TabItem to="/?s=pending" icon={<Clock size={24} />} label="รอยืนยัน" active={inList && cur === 'pending'} />
               <TabItem to="/?s=all" icon={<List size={24} />} label="ทั้งหมด" active={inList && cur !== 'pending'} />
+              <TabItem to="/schedule" icon={<CalendarDays size={24} />} label="ตาราง" active={path === '/schedule'} />
               <TabItem to="/dashboard" icon={<BarChart3 size={24} />} label="สรุป" active={path === '/dashboard'} />
             </>
           ) : (
