@@ -1,4 +1,4 @@
-import { Ban, Bell, Clock, Check, KeyRound, List, LogOut, Plus, User, Users, X } from 'lucide-react'
+import { Ban, Bell, BarChart3, Clock, Check, KeyRound, List, LogOut, Plus, User, Users, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, Outlet, useLocation, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
@@ -42,6 +42,7 @@ export default function Layout() {
       <SideItem to="/?s=approved" icon={<Check size={20} />} label="ยืนยันแล้ว" active={inList && cur === 'approved'} />
       <SideItem to="/?s=rejected" icon={<X size={20} />} label="ปฏิเสธแล้ว" active={inList && cur === 'rejected'} />
       <SideItem to="/?s=cancelled" icon={<Ban size={20} />} label="ยกเลิกแล้ว" active={inList && cur === 'cancelled'} />
+      <SideItem to="/dashboard" icon={<BarChart3 size={20} />} label="สรุปภาพรวม" active={path === '/dashboard'} />
     </>
   )
   const sideSales = (
@@ -101,6 +102,7 @@ export default function Layout() {
             <>
               <TabItem to="/?s=pending" icon={<Clock size={24} />} label="รอยืนยัน" active={inList && cur === 'pending'} />
               <TabItem to="/?s=all" icon={<List size={24} />} label="ทั้งหมด" active={inList && cur !== 'pending'} />
+              <TabItem to="/dashboard" icon={<BarChart3 size={24} />} label="สรุป" active={path === '/dashboard'} />
             </>
           ) : (
             <>

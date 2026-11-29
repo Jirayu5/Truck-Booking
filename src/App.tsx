@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './lib/auth'
 import { BookingsProvider } from './lib/bookings'
 import { isConfigured } from './lib/supabase'
 import EditBooking from './pages/EditBooking'
+import Dashboard from './pages/Dashboard'
 import Login from './pages/Login'
 import MyBookings from './pages/MyBookings'
 import NewBooking from './pages/NewBooking'
@@ -26,6 +27,7 @@ function Gate() {
           <Route index element={<List />} />
           <Route path="bookings/:id" element={<List />} />
           <Route path="notifications" element={<Notifications />} />
+          {profile.role === 'dispatch' && <Route path="dashboard" element={<Dashboard />} />}
           <Route path="password" element={<ChangePassword />} />
           {profile.is_admin && <Route path="users" element={<Users />} />}
           {profile.role === 'sales' && <Route path="new" element={<NewBooking />} />}
