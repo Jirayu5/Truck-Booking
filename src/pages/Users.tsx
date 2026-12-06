@@ -46,9 +46,9 @@ export default function Users() {
 
   return (
     <div>
-      <MobileBar title="จัดการผู้ใช้" subtitle={profile ? `${DEPT_LABEL[profile.role]} · ${profile.full_name}` : undefined} back="/notifications" />
+      <MobileBar title="จัดการผู้ใช้" subtitle={profile ? `ทั้งสองแผนก · ${profile.full_name}` : undefined} back="/notifications" />
       <div className="mx-auto max-w-3xl space-y-4 p-4 lg:p-8">
-        <h1 className="hidden text-3xl font-bold lg:block">จัดการผู้ใช้ · {profile ? DEPT_LABEL[profile.role] : ''}</h1>
+        <h1 className="hidden text-3xl font-bold lg:block">จัดการผู้ใช้ · ทั้งสองแผนก</h1>
         <div className="relative">
           <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input className={`${inputCls} pl-10`} placeholder="ค้นหาชื่อหรืออีเมล" maxLength={100} aria-label="ค้นหาผู้ใช้" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -77,13 +77,13 @@ export default function Users() {
               <div className="mt-3 flex flex-wrap gap-2">
                 {!me && (
                   <button disabled={off} className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium disabled:opacity-50"
-                    onClick={() => update(u, { p_role: other }, `ย้าย ${u.full_name || u.email} ไป${DEPT_LABEL[other]}? คนนี้จะหายจากรายชื่อของแผนกคุณ (ต้องกดเปิดแจ้งเตือนบนเครื่องใหม่อีกครั้ง)`)}>
+                    onClick={() => update(u, { p_role: other }, `ย้าย ${u.full_name || u.email} ไป${DEPT_LABEL[other]}? (ต้องกดเปิดแจ้งเตือนบนเครื่องใหม่อีกครั้ง)`)}>
                     ย้ายไป{DEPT_LABEL[other]}
                   </button>
                 )}
                 {!me && u.active && (
                   <button disabled={off} className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium disabled:opacity-50"
-                    onClick={() => update(u, 'transfer', `โอนสิทธิ์แอดมินให้ ${u.full_name || u.email}? คุณจะกลายเป็นผู้ใช้ทั่วไปทันที และมีแอดมินได้คนเดียวต่อแผนก`)}>
+                    onClick={() => update(u, 'transfer', `โอนสิทธิ์แอดมินให้ ${u.full_name || u.email}? คุณจะกลายเป็นผู้ใช้ทั่วไปทันที (มีแอดมินได้คนเดียวทั้งระบบ)`)}>
                     โอนสิทธิ์แอดมินให้คนนี้
                   </button>
                 )}
