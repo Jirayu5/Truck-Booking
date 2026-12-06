@@ -46,7 +46,7 @@ export default function Users() {
 
   return (
     <div>
-      <MobileBar title="จัดการผู้ใช้" subtitle={profile?.full_name} right={<span />} />
+      <MobileBar title="จัดการผู้ใช้" subtitle={profile?.full_name} />
       <div className="mx-auto max-w-3xl space-y-4 p-4 lg:p-8">
         <h1 className="hidden text-3xl font-bold lg:block">จัดการผู้ใช้ · ทั้งสองแผนก</h1>
         <div className="relative">

@@ -1,4 +1,4 @@
-import { Bell, ChevronLeft } from 'lucide-react'
+import { Bell, ChevronLeft, LogOut } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
@@ -9,7 +9,7 @@ import { Logo } from './ui'
 export default function MobileBar({ title, subtitle, back, right, logo = true }: {
   title: string; subtitle?: string; back?: string; right?: ReactNode; logo?: boolean
 }) {
-  const { profile } = useAuth()
+  const { profile, signOut } = useAuth()
   const unread = useUnread(profile?.id)
   const push = usePush()
   return (
@@ -28,12 +28,13 @@ export default function MobileBar({ title, subtitle, back, right, logo = true }:
               <Bell size={18} />เปิดแจ้งเตือน
             </button>
           )}
-          {push.state !== 'off' && (
+          {profile?.role !== 'admin' && (
             <Link to="/notifications" className="relative p-1" aria-label="การแจ้งเตือน">
               <Bell size={22} />
               {unread > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-amber px-1.5 text-[11px] font-bold text-navy">{unread}</span>}
             </Link>
           )}
+          <button onClick={signOut} aria-label="ออกจากระบบ" className="p-1 text-white/80"><LogOut size={20} /></button>
         </div>
       )}
     </header>
