@@ -32,6 +32,7 @@ export default function Layout() {
   const unread = useUnread(profile?.id)
   const push = usePush()
   const isDispatch = profile?.role === 'dispatch'
+  const isAdminRole = profile?.role === 'admin'
   const path = loc.pathname
   const inList = path === '/' || path.startsWith('/bookings')
   const cur = params.get('s') ?? 'pending'
@@ -53,6 +54,10 @@ export default function Layout() {
     </>
   )
 
+  const sideAdmin = (
+    <SideItem to="/users" icon={<Users size={20} />} label="จัดการผู้ใช้" active={path === '/users'} />
+  )
+
   // มือถือ: แถบล่างซ่อนในหน้าที่มีปุ่มบันทึก/ส่งติดล่างอยู่แล้ว
   const hideTabs = path === '/new' || (isDispatch && path.startsWith('/bookings'))
 
@@ -63,21 +68,21 @@ export default function Layout() {
           <Logo size={44} />
           <div>
             <div className="text-lg font-bold leading-tight">จองรถขนส่ง</div>
-            <div className="text-sm text-white/70">{isDispatch ? 'แผนกจัดส่ง' : 'ฝ่ายขาย'}</div>
+            <div className="text-sm text-white/70">{isAdminRole ? 'ผู้ดูแลระบบ' : isDispatch ? 'แผนกจัดส่ง' : 'ฝ่ายขาย'}</div>
           </div>
         </div>
-        <nav className="mt-6 space-y-1.5">{isDispatch ? sideDispatch : sideSales}</nav>
+        <nav className="mt-6 space-y-1.5">{isAdminRole ? sideAdmin : isDispatch ? sideDispatch : sideSales}</nav>
         <div className="mt-auto space-y-2">
-          {push.state === 'off' && (
+          {!isAdminRole && push.state === 'off' && (
             <button onClick={push.enable} disabled={push.busy} className="flex w-full items-center gap-2 rounded-xl px-4 py-2.5 text-left text-sm text-white/80 hover:bg-white/5">
               <Bell size={18} />เปิดแจ้งเตือนบนเครื่องนี้
             </button>
           )}
-          <Link to="/notifications" className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm ${path === '/notifications' ? 'bg-navy-2 text-white' : 'text-white/80 hover:bg-white/5'}`}>
+          {!isAdminRole && <Link to="/notifications" className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm ${path === '/notifications' ? 'bg-navy-2 text-white' : 'text-white/80 hover:bg-white/5'}`}>
             <Bell size={18} />การแจ้งเตือน
             {unread > 0 && <span className="ml-auto rounded-full bg-amber px-2 text-xs font-bold text-navy">{unread}</span>}
-          </Link>
-          {profile?.is_admin && (
+          </Link>}
+          {profile?.is_admin && !isAdminRole && (
             <Link to="/users" className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm ${path === '/users' ? 'bg-navy-2 text-white' : 'text-white/80 hover:bg-white/5'}`}>
               <Users size={18} />จัดการผู้ใช้
             </Link>
@@ -102,7 +107,13 @@ export default function Layout() {
 
       {!hideTabs && (
         <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-white lg:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-          {isDispatch ? (
+          {isAdminRole ? (
+            <>
+              <TabItem to="/users" icon={<Users size={24} />} label="ผู้ใช้" active={path === '/users'} />
+              <TabItem to="/password" icon={<KeyRound size={24} />} label="รหัสผ่าน" active={path === '/password'} />
+              <TabItem to="/privacy" icon={<ShieldCheck size={24} />} label="ความเป็นส่วนตัว" active={path === '/privacy'} />
+            </>
+          ) : isDispatch ? (
             <>
               <TabItem to="/?s=pending" icon={<Clock size={24} />} label="รอยืนยัน" active={inList && cur === 'pending'} />
               <TabItem to="/?s=all" icon={<List size={24} />} label="ทั้งหมด" active={inList && cur !== 'pending'} />

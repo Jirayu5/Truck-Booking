@@ -3,7 +3,7 @@ import type { Session } from '@supabase/supabase-js'
 import { authLinkError, startedInRecovery, supabase } from './supabase'
 import type { Profile, Role } from './types'
 
-export const DEPT_LABEL: Record<Role, string> = { sales: 'ฝ่ายขาย', dispatch: 'แผนกจัดส่ง' }
+export const DEPT_LABEL: Record<Role, string> = { sales: 'ฝ่ายขาย', dispatch: 'แผนกจัดส่ง', admin: 'ผู้ดูแลระบบ' }
 const INTENT_KEY = 'intent_role'
 
 // แผนกที่ผู้ใช้เลือกไว้ตอนกดเข้าสู่ระบบ/สมัคร (จำไว้ข้ามการโหลดสถานะล็อกอิน)
@@ -62,7 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const p = data as Profile | null
         const intent = takeIntentRole()
         // เลือกแผนกไม่ตรงกับบัญชี → ออกจากระบบแล้วแจ้งเหตุผลที่หน้าล็อกอิน
-        if (p && intent && p.role !== intent) {
+        if (p && intent && p.role !== 'admin' && p.role !== intent) {
           setNotice(`บัญชีนี้เป็นของ${DEPT_LABEL[p.role]} ไม่ใช่${DEPT_LABEL[intent]} กรุณาเลือกแผนกให้ตรงกับบัญชี`)
           setProfile(null)
           await supabase.auth.signOut()

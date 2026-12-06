@@ -46,7 +46,7 @@ export default function Users() {
 
   return (
     <div>
-      <MobileBar title="จัดการผู้ใช้" subtitle={profile ? `ทั้งสองแผนก · ${profile.full_name}` : undefined} back="/notifications" />
+      <MobileBar title="จัดการผู้ใช้" subtitle={profile?.full_name} right={<span />} />
       <div className="mx-auto max-w-3xl space-y-4 p-4 lg:p-8">
         <h1 className="hidden text-3xl font-bold lg:block">จัดการผู้ใช้ · ทั้งสองแผนก</h1>
         <div className="relative">
@@ -60,13 +60,14 @@ export default function Users() {
         {shown.map((u) => {
           const me = u.id === profile?.id
           const other: Role = u.role === 'sales' ? 'dispatch' : 'sales'
+          const isAdminRow = u.role === 'admin'
           const off = busy === u.id
           return (
             <div key={u.id} className={`rounded-2xl border p-4 ${u.active ? 'border-line bg-white' : 'border-slate-300 bg-slate-100'}`}>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-bold">{u.full_name || '(ไม่มีชื่อ)'}</span>
-                <span className="rounded-md bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand">{DEPT_LABEL[u.role]}</span>
-                {u.is_admin && <span className="inline-flex items-center gap-1 rounded-md bg-amber/30 px-2 py-0.5 text-xs font-semibold text-navy"><ShieldCheck size={13} />แอดมิน</span>}
+                {!isAdminRow && <span className="rounded-md bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand">{DEPT_LABEL[u.role]}</span>}
+                {u.is_admin && <span className="inline-flex items-center gap-1 rounded-md bg-amber/30 px-2 py-0.5 text-xs font-semibold text-navy"><ShieldCheck size={13} />ผู้ดูแลระบบ</span>}
                 {!u.active && <span className="rounded-md bg-slate-300 px-2 py-0.5 text-xs font-semibold text-slate-700">ปิดใช้งาน</span>}
                 {me && <span className="text-xs text-muted">(คุณ)</span>}
               </div>
@@ -75,7 +76,7 @@ export default function Users() {
                 สมัคร {fmtStamp(u.created_at)} · เข้าใช้ล่าสุด {u.last_sign_in_at ? fmtStamp(u.last_sign_in_at) : 'ยังไม่เคย'}
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
-                {!me && (
+                {!me && !isAdminRow && (
                   <button disabled={off} className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium disabled:opacity-50"
                     onClick={() => update(u, { p_role: other }, `ย้าย ${u.full_name || u.email} ไป${DEPT_LABEL[other]}? (ต้องกดเปิดแจ้งเตือนบนเครื่องใหม่อีกครั้ง)`)}>
                     ย้ายไป{DEPT_LABEL[other]}
@@ -83,8 +84,8 @@ export default function Users() {
                 )}
                 {!me && u.active && (
                   <button disabled={off} className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium disabled:opacity-50"
-                    onClick={() => update(u, 'transfer', `โอนสิทธิ์แอดมินให้ ${u.full_name || u.email}? คุณจะกลายเป็นผู้ใช้ทั่วไปทันที (มีแอดมินได้คนเดียวทั้งระบบ)`)}>
-                    โอนสิทธิ์แอดมินให้คนนี้
+                    onClick={() => update(u, 'transfer', `โอนสิทธิ์ผู้ดูแลระบบให้ ${u.full_name || u.email}? คนนี้จะเป็นผู้ดูแลระบบ (ใช้ระบบจองไม่ได้) ส่วนคุณจะกลับไปเป็น${DEPT_LABEL[u.role]}ทันที`)}>
+                    โอนสิทธิ์ผู้ดูแลระบบให้คนนี้
                   </button>
                 )}
                 {!me && (u.active ? (

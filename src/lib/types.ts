@@ -1,4 +1,4 @@
-export type Role = 'sales' | 'dispatch'
+export type Role = 'sales' | 'dispatch' | 'admin'
 export type Status = 'pending' | 'approved' | 'rejected' | 'cancelled'
 export type VehicleType = '4_wheel' | '6_wheel'
 

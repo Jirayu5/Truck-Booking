@@ -22,15 +22,22 @@ function Gate() {
   if (loading) return <p className="p-8 text-center text-muted">กำลังโหลด…</p>
   if (!session) return <Login />
   if (!profile) return <p className="p-8 text-center text-bad">ไม่พบโปรไฟล์ผู้ใช้ กรุณาติดต่อผู้ดูแลระบบ</p>
+  const isAdminRole = profile.role === 'admin'
   const List = profile.role === 'dispatch' ? Queue : MyBookings
   return (
     <BookingsProvider>
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<List />} />
-          <Route path="bookings/:id" element={<List />} />
-          <Route path="bookings/:id/slip" element={<Slip />} />
-          <Route path="notifications" element={<Notifications />} />
+          {isAdminRole ? (
+            <Route index element={<Navigate to="/users" replace />} />
+          ) : (
+            <>
+              <Route index element={<List />} />
+              <Route path="bookings/:id" element={<List />} />
+              <Route path="bookings/:id/slip" element={<Slip />} />
+              <Route path="notifications" element={<Notifications />} />
+            </>
+          )}
           {profile.role === 'dispatch' && <Route path="schedule" element={<Schedule />} />}
           {profile.role === 'dispatch' && <Route path="dashboard" element={<Dashboard />} />}
           <Route path="privacy" element={<Privacy />} />

@@ -23,7 +23,7 @@ export default function MobileBar({ title, subtitle, back, right, logo = true }:
       </div>
       {right ?? (
         <div className="flex items-center gap-3">
-          {push.state === 'off' && (
+          {profile?.role !== 'admin' && push.state === 'off' && (
             <button onClick={push.enable} disabled={push.busy} className="flex items-center gap-1.5 text-sm font-medium">
               <Bell size={18} />เปิดแจ้งเตือน
             </button>
