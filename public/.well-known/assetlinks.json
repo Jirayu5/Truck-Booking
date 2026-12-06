@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "dev.pages.truck_booking.twa",
+        "sha256_cert_fingerprints": ["0F:A6:7E:03:4F:AB:1D:12:7E:61:96:46:56:58:05:68:44:A0:C6:92:AF:79:12:1E:9A:12:0D:1E:C8:DB:FA:C1"]
+      }
+    }]

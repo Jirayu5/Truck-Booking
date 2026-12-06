@@ -10,3 +10,9 @@
 # ให้เบราว์เซอร์ตรวจ service worker ใหม่ทุกครั้ง
 /sw.js
   Cache-Control: no-cache
+
+# ไฟล์ยืนยันแอป Android (ต้องเป็น JSON และห้ามเด้งไปหน้าอื่น)
+/.well-known/assetlinks.json
+  Content-Type: application/json
+  Access-Control-Allow-Origin: *
+  Cache-Control: no-cache
