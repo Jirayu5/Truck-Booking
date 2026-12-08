@@ -23,11 +23,18 @@ export function usePush() {
   const [state, setState] = useState<PushState | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
-  useEffect(() => { getPushState().then((s) => { setState(s); if (s === 'on') void syncPush() }) }, [])
+  useEffect(() => {
+    const refresh = () => getPushState().then(setState)
+    getPushState().then((s) => { setState(s); if (s === 'on') void syncPush() })
+    // hook นี้ถูกใช้หลายที่พร้อมกัน — เมื่อที่ใดเปลี่ยนสถานะ ให้ทุกที่อัปเดตตาม
+    window.addEventListener('push-changed', refresh)
+    return () => window.removeEventListener('push-changed', refresh)
+  }, [])
   const enable = useCallback(async () => {
     setBusy(true); setErr(null)
     try { await enablePush() } catch (e) { setErr((e as Error).message) }
     setState(await getPushState()); setBusy(false)
+    window.dispatchEvent(new Event('push-changed'))
   }, [])
   return { state, busy, err, enable }
 }

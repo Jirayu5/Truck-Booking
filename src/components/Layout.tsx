@@ -1,5 +1,5 @@
 import { Ban, Bell, BarChart3, CalendarDays, Clock, Check, KeyRound, List, LogOut, Plus, ShieldCheck, User, Users, X } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { Link, Outlet, useLocation, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { useBookings } from '../lib/bookings'
@@ -31,6 +31,18 @@ export default function Layout() {
   const [params] = useSearchParams()
   const unread = useUnread(profile?.id)
   const push = usePush()
+  // ขอสิทธิ์แจ้งเตือนอัตโนมัติเมื่อเปิดแอป/เว็บ (ครั้งเดียวต่อรอบการเปิด ไม่ถามซ้ำถ้าผู้ใช้ปฏิเสธ)
+  // ถ้าอุปกรณ์ไม่ยอมให้ขอเอง (เช่น iPhone) ปุ่ม "เปิดแจ้งเตือน" จะยังแสดงให้กดเป็นทางสำรอง
+  const { state: pushState, enable: enablePushNow } = push
+  useEffect(() => {
+    if (!profile || profile.role === 'admin' || pushState !== 'off') return
+    if (typeof Notification === 'undefined' || Notification.permission === 'denied') return
+    try {
+      if (sessionStorage.getItem('push_auto') === '1') return
+      sessionStorage.setItem('push_auto', '1')
+    } catch { /* ไม่มี storage ก็ขอได้แค่ครั้งนี้ */ }
+    void enablePushNow()
+  }, [profile, pushState, enablePushNow])
   const isDispatch = profile?.role === 'dispatch'
   const isAdminRole = profile?.role === 'admin'
   const path = loc.pathname
