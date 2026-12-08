@@ -1,6 +1,7 @@
 import { supabase } from './supabase'
 
-const VAPID = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined
+// ตัดช่องว่าง/เครื่องหมายคำพูดที่มักติดมาตอนวางค่าใน Cloudflare ออก
+const VAPID = (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined)?.replace(/[\s"'`]/g, '')
 
 export type PushState = 'unsupported' | 'ios-needs-install' | 'denied' | 'off' | 'on' | 'unconfigured'
 
@@ -32,6 +33,9 @@ export async function getPushState(): Promise<PushState> {
 }
 
 export async function enablePush(): Promise<void> {
+  if (!VAPID || !/^[A-Za-z0-9_-]{80,100}$/.test(VAPID)) {
+    throw new Error('ค่า VITE_VAPID_PUBLIC_KEY บน Cloudflare ไม่ถูกต้อง (ต้องเป็น Public key ยาวราว 87 ตัวอักษร ไม่มีช่องว่าง)')
+  }
   const perm = await Notification.requestPermission()
   if (perm !== 'granted') throw new Error('ไม่ได้รับอนุญาตให้แจ้งเตือน')
   const reg = await navigator.serviceWorker.ready
