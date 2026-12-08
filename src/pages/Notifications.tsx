@@ -47,7 +47,10 @@ export default function Notifications() {
         {push.state === 'off' && (
           <div className="flex items-center gap-3 rounded-2xl border border-amber/60 bg-amber/15 p-4">
             <Bell size={22} className="shrink-0 text-navy" />
-            <p className="min-w-0 flex-1 text-sm text-slate-800">ยังไม่ได้เปิดการแจ้งเตือนบนเครื่องนี้ จะไม่เห็นคำขอใหม่ทันที</p>
+            <div className="min-w-0 flex-1 text-sm text-slate-800">
+              <p>ยังไม่ได้เปิดการแจ้งเตือนบนเครื่องนี้ จะไม่เห็นคำขอใหม่ทันที</p>
+              {push.err && <p className="mt-1 break-words font-medium text-bad">เปิดไม่สำเร็จ: {push.err}</p>}
+            </div>
             <button onClick={push.enable} disabled={push.busy} className="shrink-0 rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">เปิดเลย</button>
           </div>
         )}
