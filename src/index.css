@@ -27,14 +27,16 @@ body {
 }
 input, textarea, button, select { font-family: inherit; }
 
-/* hover ของปุ่มและลิงก์ที่หน้าตาเป็นปุ่มทุกอัน (เฉพาะอุปกรณ์ที่มีเมาส์) */
-button, [role="radio"], a[class*="rounded-"] { transition: filter .15s ease, background-color .15s ease, box-shadow .15s ease; }
+/* ฟีดแบ็กตอนชี้/แตะ ปุ่มและลิงก์ที่หน้าตาเป็นปุ่มทุกอัน */
+button, [role="radio"], a[class*="rounded-"] { transition: filter .15s ease, background-color .15s ease, transform .1s ease; }
 button:not(:disabled), [role="radio"] { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 @media (hover: hover) {
   button:not(:disabled):hover, [role="radio"]:hover, a[class*="rounded-"]:hover { filter: brightness(0.93); }
-  button:not(:disabled):active, [role="radio"]:active { filter: brightness(0.86); }
 }
+/* มือถือไม่มี hover — ใช้การแตะค้างแทน: เข้มขึ้นและยุบเล็กน้อย */
+button:not(:disabled):active, [role="radio"]:active, a[class*="rounded-"]:active { filter: brightness(0.88); transform: scale(0.98); }
+@media (prefers-reduced-motion: reduce) { button, [role="radio"], a { transition: none; } button:active, a:active { transform: none !important; } }
 button:focus-visible, a:focus-visible, [role="radio"]:focus-visible { outline: 2px solid var(--color-amber); outline-offset: 2px; }
 
 /* พิมพ์ใบยืนยันการจอง: แสดงเฉพาะตัวใบ */

@@ -46,7 +46,7 @@ export default function Users() {
 
   return (
     <div>
-      <MobileBar title="จัดการผู้ใช้" subtitle={profile?.full_name} />
+      <MobileBar title="จัดการผู้ใช้" subtitle={profile?.full_name} back="/account" />
       <div className="mx-auto max-w-3xl space-y-4 p-4 lg:p-8">
         <h1 className="hidden text-3xl font-bold lg:block">จัดการผู้ใช้ · ทั้งสองแผนก</h1>
         <div className="relative">
@@ -77,24 +77,24 @@ export default function Users() {
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
                 {!me && !isAdminRow && (
-                  <button disabled={off} className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium disabled:opacity-50"
+                  <button disabled={off} className="min-h-11 rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium disabled:opacity-50"
                     onClick={() => update(u, { p_role: other }, `ย้าย ${u.full_name || u.email} ไป${DEPT_LABEL[other]}? (ต้องกดเปิดแจ้งเตือนบนเครื่องใหม่อีกครั้ง)`)}>
                     ย้ายไป{DEPT_LABEL[other]}
                   </button>
                 )}
                 {!me && u.active && (
-                  <button disabled={off} className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium disabled:opacity-50"
+                  <button disabled={off} className="min-h-11 rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium disabled:opacity-50"
                     onClick={() => update(u, 'transfer', `โอนสิทธิ์ผู้ดูแลระบบให้ ${u.full_name || u.email}? คนนี้จะเป็นผู้ดูแลระบบ (ใช้ระบบจองไม่ได้) ส่วนคุณจะกลับไปเป็น${DEPT_LABEL[u.role]}ทันที`)}>
                     โอนสิทธิ์ผู้ดูแลระบบให้คนนี้
                   </button>
                 )}
                 {!me && (u.active ? (
-                  <button disabled={off} className="inline-flex items-center gap-1.5 rounded-lg border border-bad/50 bg-white px-3 py-2 text-sm font-medium text-bad disabled:opacity-50"
+                  <button disabled={off} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-bad/50 bg-white px-3 py-2 text-sm font-medium text-bad disabled:opacity-50"
                     onClick={() => update(u, { p_active: false }, `ปิดบัญชี ${u.full_name || u.email}? จะเข้าสู่ระบบไม่ได้ทันที (ข้อมูลคำขอเดิมยังอยู่)`)}>
                     <UserX size={16} />ปิดบัญชี
                   </button>
                 ) : (
-                  <button disabled={off} className="inline-flex items-center gap-1.5 rounded-lg border border-okay/50 bg-white px-3 py-2 text-sm font-medium text-okay disabled:opacity-50"
+                  <button disabled={off} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-okay/50 bg-white px-3 py-2 text-sm font-medium text-okay disabled:opacity-50"
                     onClick={() => update(u, { p_active: true })}>
                     <UserCheck size={16} />เปิดบัญชีอีกครั้ง
                   </button>

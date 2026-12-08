@@ -16,10 +16,15 @@ function SideItem({ to, icon, label, badge, active }: { to: string; icon: ReactN
   )
 }
 
-function TabItem({ to, icon, label, active }: { to: string; icon: ReactNode; label: string; active: boolean }) {
+function TabItem({ to, icon, label, active, badge }: { to: string; icon: ReactNode; label: string; active: boolean; badge?: number }) {
   return (
-    <Link to={to} className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-sm font-medium ${active ? 'font-bold text-brand' : 'text-muted'}`}>
-      {icon}{label}
+    <Link to={to} className={`relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[13px] font-medium active:bg-slate-100 ${active ? 'font-bold text-brand' : 'text-muted'}`}>
+      {active && <span className="absolute inset-x-6 top-0 h-0.5 rounded-b bg-brand" />}
+      <span className="relative">
+        {icon}
+        {!!badge && <span className="absolute -right-2.5 -top-1.5 min-w-4 rounded-full bg-bad px-1 text-center text-[10px] font-bold leading-4 text-white">{badge > 99 ? '99+' : badge}</span>}
+      </span>
+      {label}
     </Link>
   )
 }
@@ -70,6 +75,9 @@ export default function Layout() {
     <SideItem to="/users" icon={<Users size={20} />} label="จัดการผู้ใช้" active={path === '/users'} />
   )
 
+  const inAccount = ['/account', '/notifications', '/password', '/privacy'].includes(path) || (path === '/users' && !isAdminRole)
+  const accountTab = <TabItem to="/account" icon={<User size={24} />} label="บัญชี" badge={isAdminRole ? 0 : unread} active={inAccount} />
+
   // มือถือ: แถบล่างซ่อนในหน้าที่มีปุ่มบันทึก/ส่งติดล่างอยู่แล้ว
   const hideTabs = path === '/new' || (isDispatch && path.startsWith('/bookings'))
 
@@ -118,12 +126,11 @@ export default function Layout() {
       </main>
 
       {!hideTabs && (
-        <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-white lg:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+        <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-white shadow-[0_-2px_8px_rgba(16,36,44,0.06)] lg:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
           {isAdminRole ? (
             <>
               <TabItem to="/users" icon={<Users size={24} />} label="ผู้ใช้" active={path === '/users'} />
-              <TabItem to="/password" icon={<KeyRound size={24} />} label="รหัสผ่าน" active={path === '/password'} />
-              <TabItem to="/privacy" icon={<ShieldCheck size={24} />} label="ความเป็นส่วนตัว" active={path === '/privacy'} />
+              {accountTab}
             </>
           ) : isDispatch ? (
             <>
@@ -131,11 +138,13 @@ export default function Layout() {
               <TabItem to="/?s=all" icon={<List size={24} />} label="ทั้งหมด" active={inList && cur !== 'pending'} />
               <TabItem to="/schedule" icon={<CalendarDays size={24} />} label="ตาราง" active={path === '/schedule'} />
               <TabItem to="/dashboard" icon={<BarChart3 size={24} />} label="สรุป" active={path === '/dashboard'} />
+              {accountTab}
             </>
           ) : (
             <>
               <TabItem to="/new" icon={<Plus size={24} />} label="สร้างคำขอ" active={false} />
-              <TabItem to="/" icon={<List size={24} />} label="รายการของฉัน" active={inList} />
+              <TabItem to="/" icon={<List size={24} />} label="รายการ" badge={0} active={inList} />
+              {accountTab}
             </>
           )}
         </nav>

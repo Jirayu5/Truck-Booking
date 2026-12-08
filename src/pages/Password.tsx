@@ -55,7 +55,7 @@ export default function ChangePassword() {
   const { profile } = useAuth()
   return (
     <div>
-      <MobileBar title="เปลี่ยนรหัสผ่าน" subtitle={profile?.full_name} back="/notifications" />
+      <MobileBar title="เปลี่ยนรหัสผ่าน" subtitle={profile?.full_name} back="/account" />
       <div className="mx-auto max-w-md space-y-4 p-4 lg:p-8">
         <h1 className="hidden text-3xl font-bold lg:block">เปลี่ยนรหัสผ่าน</h1>
         <Card><PasswordForm onDone={() => nav('/notifications', { replace: true })} /></Card>

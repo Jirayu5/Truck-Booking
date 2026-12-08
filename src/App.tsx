@@ -15,6 +15,7 @@ import Schedule from './pages/Schedule'
 import Privacy from './pages/Privacy'
 import Queue from './pages/Queue'
 import Users from './pages/Users'
+import Account from './pages/Account'
 
 function Gate() {
   const { session, profile, loading, recovery } = useAuth()
@@ -40,6 +41,7 @@ function Gate() {
           )}
           {profile.role === 'dispatch' && <Route path="schedule" element={<Schedule />} />}
           {profile.role === 'dispatch' && <Route path="dashboard" element={<Dashboard />} />}
+          <Route path="account" element={<Account />} />
           <Route path="privacy" element={<Privacy />} />
           <Route path="password" element={<ChangePassword />} />
           {profile.is_admin && <Route path="users" element={<Users />} />}

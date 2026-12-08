@@ -1,4 +1,4 @@
-import { Bell, ChevronLeft, LogOut } from 'lucide-react'
+import { Bell, ChevronLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
@@ -9,7 +9,7 @@ import { Logo } from './ui'
 export default function MobileBar({ title, subtitle, back, right, logo = true }: {
   title: string; subtitle?: string; back?: string; right?: ReactNode; logo?: boolean
 }) {
-  const { profile, signOut } = useAuth()
+  const { profile } = useAuth()
   const unread = useUnread(profile?.id)
   const push = usePush()
   return (
@@ -21,22 +21,13 @@ export default function MobileBar({ title, subtitle, back, right, logo = true }:
         <div className="truncate text-lg font-bold leading-tight">{title}</div>
         {subtitle && <div className="truncate text-sm text-white/70">{subtitle}</div>}
       </div>
-      {right ?? (
-        <div className="flex items-center gap-3">
-          {profile?.role !== 'admin' && push.state === 'off' && (
-            <button onClick={push.enable} disabled={push.busy} className="flex items-center gap-1.5 text-sm font-medium">
-              <Bell size={18} />เปิดแจ้งเตือน
-            </button>
-          )}
-          {profile?.role !== 'admin' && (
-            <Link to="/notifications" className="relative p-1" aria-label="การแจ้งเตือน">
-              <Bell size={22} />
-              {unread > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-amber px-1.5 text-[11px] font-bold text-navy">{unread}</span>}
-            </Link>
-          )}
-          <button onClick={signOut} aria-label="ออกจากระบบ" className="p-1 text-white/80"><LogOut size={20} /></button>
-        </div>
-      )}
+      {right ?? (profile?.role !== 'admin' && (
+        <Link to="/notifications" className="relative -mr-1 flex h-11 w-11 items-center justify-center rounded-full active:bg-white/10" aria-label="การแจ้งเตือน">
+          <Bell size={24} />
+          {unread > 0 && <span className="absolute right-0.5 top-0.5 min-w-5 rounded-full bg-amber px-1 text-center text-[11px] font-bold leading-5 text-navy">{unread}</span>}
+          {unread === 0 && push.state === 'off' && <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-amber" aria-hidden />}
+        </Link>
+      ))}
     </header>
   )
 }
