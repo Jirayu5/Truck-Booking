@@ -13,6 +13,7 @@ function Form({ b, userId, onClose, onDone }: { b: Booking; userId: string; onCl
   const c = confirmationOf(b)
   const [vehicle, setVehicle] = useState<VehicleType | ''>(c?.vehicle_type ?? '')
   const [arrival, setArrival] = useState(fmtTime(c?.factory_arrival_time))
+  const [driverName, setDriverName] = useState(c?.driver_name ?? '')
   const [photo, setPhoto] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
   const [note, setNote] = useState(c?.note ?? '')
@@ -31,12 +32,13 @@ function Form({ b, userId, onClose, onDone }: { b: Booking; userId: string; onCl
     e.preventDefault()
     setErr(null)
     if (!vehicle || !/^([01]\d|2[0-3]):[0-5]\d$/.test(arrival)) return setErr('กรุณาเลือกประเภทรถและใส่เวลาถึงโรงงาน (เช่น 08:30)')
+    if (!driverName.trim()) return setErr('กรุณาใส่ชื่อพนักงานขับรถ')
     setBusy(true)
     try {
       const up = photo ? await uploadFile(userId, photo) : null
       const { error } = await supabase.rpc('update_confirmation', {
         p_booking_id: b.id, p_vehicle_type: vehicle, p_factory_arrival_time: arrival,
-        p_driver_photo_path: up?.path ?? null, p_note: note.trim() || null,
+        p_driver_photo_path: up?.path ?? null, p_driver_name: driverName.trim(), p_note: note.trim() || null,
       })
       if (error) throw error
       onDone()
@@ -64,7 +66,10 @@ function Form({ b, userId, onClose, onDone }: { b: Booking; userId: string; onCl
       <Field label="เวลารถมาถึงโรงงาน" required htmlFor="er-arrival">
         <TimeField id="er-arrival" value={arrival} onChange={setArrival} required />
       </Field>
-      <Field label="รูปภาพพนักงานขับรถ" hint="ไม่เลือก = ใช้รูปเดิม">
+      <Field label="ชื่อพนักงานขับรถ" required htmlFor="er-driver">
+        <input id="er-driver" className={inputCls} maxLength={100} autoComplete="off" value={driverName} onChange={(e) => setDriverName(e.target.value)} required />
+      </Field>
+      <Field label="รูปภาพพนักงานขับรถ" hint={c?.driver_photo_deleted_at ? 'รูปเดิมถูกลบแล้ว' : 'ไม่เลือก = ใช้รูปเดิม'}>
         <input ref={pick} type="file" accept="image/*" className="hidden" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
         <div className="flex items-center gap-3">
           {preview

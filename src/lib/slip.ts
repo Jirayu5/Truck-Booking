@@ -17,6 +17,7 @@ export function slipRows(b: Booking): SlipRow[] {
   ]
   if (b.arrive_time) rows.push({ label: 'เวลาถึงปลายทาง', value: b.arrive_time })
   if (c?.vehicle_type) rows.push({ label: 'ประเภทรถ', value: `${VEHICLE_LABEL[c.vehicle_type]} (${VEHICLE_SIZE[c.vehicle_type]})` })
+  if (c?.driver_name) rows.push({ label: 'พนักงานขับรถ', value: c.driver_name })
   if (c) rows.push({ label: 'เวลารถถึงโรงงาน', value: fmtTime(c.factory_arrival_time) + ' น.' })
   if (b.note) rows.push({ label: 'หมายเหตุ', value: b.note })
   return rows

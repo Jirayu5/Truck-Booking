@@ -12,6 +12,8 @@ export interface Confirmation {
   vehicle_type: VehicleType | null
   factory_arrival_time: string | null
   driver_photo_path: string | null
+  driver_photo_deleted_at?: string | null
+  driver_name?: string | null
   note: string | null
   decided_at: string
   updated_at?: string | null

@@ -55,10 +55,12 @@ export function ResultCard({ b }: { b: Booking }) {
           <div className="flex items-center gap-4">
             <DriverPhoto path={c.driver_photo_path} size={96} />
             <div className="space-y-3">
+              <KV k="พนักงานขับรถ">{c.driver_name || '–'}</KV>
               <KV k="ประเภทรถ">{c.vehicle_type && VEHICLE_LABEL[c.vehicle_type]}</KV>
               <KV k="รถถึงโรงงาน">{fmtTime(c.factory_arrival_time)}</KV>
             </div>
           </div>
+          {c.driver_photo_deleted_at && <p className="mt-3 text-sm text-muted">รูปพนักงานขับรถถูกลบแล้วตามนโยบาย (เก็บไว้ 30 วันหลังวันส่งสินค้า)</p>}
           <KV k="หมายเหตุจากจัดส่ง" className="mt-4">{c.note || '–'}</KV>
         </>
       ) : (

@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, MapPin, Truck } from 'lucide-react'
+import { ChevronLeft, ChevronRight, MapPin, Truck, User } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import MobileBar from '../components/MobileBar'
@@ -123,6 +123,7 @@ export default function Schedule() {
                       {c.vehicle_type ? VEHICLE_LABEL[c.vehicle_type] : '-'} · ถึงโรงงาน {fmtTime(c.factory_arrival_time)}
                     </div>
                   )}
+                  {r.status === 'approved' && c?.driver_name && <div className="mt-1 flex items-center gap-2 text-slate-700"><User size={16} className="shrink-0" />{c.driver_name}</div>}
                   <div className="mt-1 text-xs text-muted">ส่งโดย {r.creator?.full_name || '-'} · วันที่ส่ง {fmtDateShort(r.delivery_date)}</div>
                 </div>
                 {r.status === 'approved' && c?.driver_photo_path && <DriverPhoto path={c.driver_photo_path} size={56} />}

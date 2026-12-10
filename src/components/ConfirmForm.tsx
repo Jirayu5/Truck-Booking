@@ -11,6 +11,7 @@ export default function ConfirmForm({ bookingId, userId, onDone }: { bookingId: 
   const [decision, setDecision] = useState<'approved' | 'rejected'>('approved')
   const [vehicle, setVehicle] = useState<VehicleType | ''>('')
   const [arrival, setArrival] = useState('')
+  const [driverName, setDriverName] = useState('')
   const [photo, setPhoto] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
   const [reason, setReason] = useState('')
@@ -29,7 +30,7 @@ export default function ConfirmForm({ bookingId, userId, onDone }: { bookingId: 
   async function submit(e: FormEvent) {
     e.preventDefault()
     setErr(null)
-    if (decision === 'approved' && (!vehicle || !photo)) { setErr('กรุณาเลือกประเภทรถและอัปโหลดรูปพนักงานขับรถ'); return }
+    if (decision === 'approved' && (!vehicle || !photo || !driverName.trim())) { setErr('กรุณาเลือกประเภทรถ ใส่ชื่อ และอัปโหลดรูปพนักงานขับรถ'); return }
     if (decision === 'rejected' && !reason.trim()) { setErr('กรุณาระบุเหตุผลที่ไม่อนุมัติ'); return }
     setBusy(true)
     try {
@@ -41,6 +42,7 @@ export default function ConfirmForm({ bookingId, userId, onDone }: { bookingId: 
         p_vehicle_type: decision === 'approved' ? vehicle : null,
         p_factory_arrival_time: decision === 'approved' ? arrival : null,
         p_driver_photo_path: up?.path ?? null,
+        p_driver_name: decision === 'approved' ? driverName.trim() : null,
         p_note: note.trim() || null,
       })
       if (error) throw error
@@ -88,7 +90,11 @@ export default function ConfirmForm({ bookingId, userId, onDone }: { bookingId: 
             <Field label="เวลารถมาถึงโรงงาน" required htmlFor="f-arrival">
               <TimeField id="f-arrival" value={arrival} onChange={setArrival} required />
             </Field>
-            <Field label="รูปภาพพนักงานขับรถ" required>
+            <Field label="ชื่อพนักงานขับรถ" required htmlFor="f-driver">
+              <input id="f-driver" className={inputCls} maxLength={100} autoComplete="off" placeholder="เช่น สมชาย ใจดี"
+                value={driverName} onChange={(e) => setDriverName(e.target.value)} required />
+            </Field>
+            <Field label="รูปภาพพนักงานขับรถ" required hint="ระบบลบรูปอัตโนมัติ 30 วันหลังวันส่งสินค้า (ชื่อยังเก็บไว้)">
               <input ref={pick} type="file" accept="image/*" className="hidden" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
               <div className="flex items-center gap-3">
                 {preview
