@@ -1,4 +1,4 @@
-import { Search, ShieldCheck, UserCheck, UserX } from 'lucide-react'
+import { Search, ShieldCheck, Trash2, UserCheck, UserX } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import MobileBar from '../components/MobileBar'
 import { ErrorBox, inputCls } from '../components/ui'
@@ -12,6 +12,7 @@ interface UserRow {
   is_admin: boolean; active: boolean; created_at: string; last_sign_in_at: string | null
 }
 type Patch = { p_role?: Role; p_active?: boolean }
+type Action = Patch | 'transfer' | 'delete'
 
 export default function Users() {
   const { profile } = useAuth()
@@ -27,12 +28,14 @@ export default function Users() {
   }, [])
   useEffect(() => { load() }, [load])
 
-  async function update(u: UserRow, patch: Patch | 'transfer', confirmMsg?: string) {
+  async function update(u: UserRow, patch: Action, confirmMsg?: string) {
     if (confirmMsg && !window.confirm(confirmMsg)) return
     setErr(null); setBusy(u.id)
     const { error } = patch === 'transfer'
       ? await supabase.rpc('admin_transfer_admin', { p_to: u.id })
-      : await supabase.rpc('admin_update_user', { p_user: u.id, ...patch })
+      : patch === 'delete'
+        ? await supabase.rpc('admin_delete_user', { p_user: u.id })
+        : await supabase.rpc('admin_update_user', { p_user: u.id, ...patch })
     setBusy(null)
     if (error) return setErr(error.message)
     if (patch === 'transfer') { window.location.reload(); return }
@@ -90,7 +93,7 @@ export default function Users() {
                 )}
                 {!me && (u.active ? (
                   <button disabled={off} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-bad/50 bg-white px-3 py-2 text-sm font-medium text-bad disabled:opacity-50"
-                    onClick={() => update(u, { p_active: false }, `ปิดบัญชี ${u.full_name || u.email}? จะเข้าสู่ระบบไม่ได้ทันที (ข้อมูลคำขอเดิมยังอยู่)`)}>
+                    onClick={() => update(u, { p_active: false }, `ปิดบัญชี ${u.full_name || u.email}? จะเข้าสู่ระบบไม่ได้ทันที และระบบจะลบบัญชีนี้อัตโนมัติเมื่อครบ 30 วัน (เปิดบัญชีกลับได้ก่อนครบกำหนด) คำขอเดิมยังอยู่`)}>
                     <UserX size={16} />ปิดบัญชี
                   </button>
                 ) : (
@@ -99,6 +102,12 @@ export default function Users() {
                     <UserCheck size={16} />เปิดบัญชีอีกครั้ง
                   </button>
                 ))}
+                {!me && !isAdminRow && !u.active && (
+                  <button disabled={off} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-bad bg-white px-3 py-2 text-sm font-medium text-bad disabled:opacity-50"
+                    onClick={() => update(u, 'delete', `ลบบัญชี ${u.full_name || u.email} ถาวร? กู้คืนไม่ได้ (คำขอที่เคยส่งยังอยู่ แต่จะไม่มีชื่อผู้ส่ง)`)}>
+                    <Trash2 size={16} />ลบบัญชีทันที
+                  </button>
+                )}
               </div>
             </div>
           )
